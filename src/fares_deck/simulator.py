@@ -34,7 +34,7 @@ DEFAULT_HOST = "127.0.0.1"
 class FakeArduino(object):
     """A virtual Fares Deck Arduino served on a TCP socket."""
 
-    def __init__(self, host=DEFAULT_HOST, port=0, buttons=5,
+    def __init__(self, host=DEFAULT_HOST, port=0, buttons=11,
                  pot_value=512):
         self.host = host
         self.port = port          # 0 = pick a free port (see .port after start)
