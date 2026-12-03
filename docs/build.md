@@ -7,12 +7,23 @@
 | Python | 3.8.10 | 3.12 | 3.8 is the last Python that runs on Windows 7 |
 | PyInstaller | 5.13.2 | 6.10.0 | 5.13.2 is the last PyInstaller with Windows 7 support |
 | pyserial | 3.5 | 3.5 | Last version supporting Python 3.8; works on 3.12 too |
+| Pillow | 10.4.0 | 10.4.0 | Last version supporting Python 3.8; runtime use: screenshots (ImageGrab) and the tray icon |
+| pystray | 0.19.x | 0.19.x | Last line supporting Python 3.8; system tray (optional — guarded import, the app runs without it) |
 | UI framework | Tkinter (stdlib) | Tkinter (stdlib) | Built into Python, no extra dependency, Win7-safe |
 | Windows APIs | ctypes (stdlib) | ctypes (stdlib) | SendInput virtual keys; no audio library needed |
 | pytest | 7.4.4 | 7.4.4 | Tests only, not bundled |
 
-Everything except pyserial is Python's standard library, which is why the
-builds stay small and Windows 7-compatible.
+Everything except pyserial, Pillow and pystray is Python's standard
+library, which is why the builds stay small and Windows 7-compatible.
+Pillow and pystray are the only new runtime dependencies in v1.1.0, and
+both are pinned to the last versions that still support Python 3.8.
+
+> **Tray note:** the system tray (`src/fares_deck/ui/tray.py`) imports
+> pystray behind a guard: if pystray (or its backend) cannot be imported
+> — e.g. on a headless machine — tray features are silently disabled and
+> the app works exactly as before. The PyInstaller specs list pystray
+> and Pillow in `hiddenimports` so the frozen `.exe` includes them; the
+> self-test and pytest never depend on a working tray.
 
 ## Building on your own Windows PC (recommended)
 
@@ -119,7 +130,8 @@ and `PotentiometerProcessor` are the only places that need the change.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q            # protocol, config, pot, serial, actions
+python -m pytest -q            # protocol, config, pot, serial, actions,
+                               # theme, long-press
 xvfb-run python -m pytest tests/test_ui_smoke.py -q   # UI (needs display)
 python -m fares_deck --self-test   # headless checks (also used by CI)
 ```
