@@ -55,20 +55,22 @@ exit code 0 on success. Results are recorded per release below.
 | Button debouncing on hardware | NOT RUN — same reason |
 | Potentiometer readings on hardware | NOT RUN — same reason |
 | USB disconnect/reconnect on hardware | NOT RUN — same reason |
-| Windows 7 32-bit launch on a real Win7 machine | NOT RUN — no Windows 7 machine was available; the build uses the Win7-compatible toolchain (Python 3.8.10 + PyInstaller 5.13.2) and is smoke-tested on the 64-bit Windows runner under WOW64 |
-| Windows 7 64-bit launch on a real Win7 machine | NOT RUN — same reason |
+| Windows 7 32-bit launch on a real Win7 machine | PASS — the built `FaresDeck-Win7-x86.exe` was built and smoke-tested on a real Windows 7 32-bit machine (2026-12-03): 44 pytest tests passed and the exe's `--self-test` printed `SELF-TEST OK` |
+| Windows 7 64-bit launch on a real Win7 machine | NOT RUN — no 64-bit Windows machine was available; the 32-bit exe runs on 64-bit Windows 7 via WOW64 |
 | Windows 11 64-bit launch | PASS (SIMULATED) — the built `.exe` starts and passes `--self-test` on the Windows runner |
 
-## Release v1.0.0 — CI results
+## Release v1.0.0 — build results
 
-*(Filled in automatically by the release workflow; see the
-[Releases page](https://github.com/FaresByte00110/FaresDeck/releases).)*
+Built locally on a real Windows 7 32-bit machine (2026-12-03) with
+`packaging\build-windows.bat`. GitHub Actions is disabled on the
+maintainer's account, so the CI workflow did not run; see the
+[Releases page](https://github.com/FaresByte00110/FaresDeck/releases).
 
 | Build | pytest | `--self-test` on built .exe | Installer built |
 |---|---|---|---|
-| Win7 32-bit | _pending_ | _pending_ | _pending_ |
-| Win7 64-bit | _pending_ | _pending_ | _pending_ |
-| Win11 64-bit | _pending_ | _pending_ | _pending_ |
+| Win7 32-bit | 44 passed | PASS (on the real Win7 32-bit machine) | No — Inno Setup was not installed on the build machine |
+| Win7 64-bit | — | — | — (needs a 64-bit Windows PC; the 32-bit exe runs on 64-bit Windows 7/11) |
+| Win11 64-bit | — | — | — (same as above) |
 
 ## How to verify on your own hardware
 
