@@ -1,0 +1,5 @@
+# Windows 7 builds: Python 3.8.10 (last Python that runs on Windows 7),
+# PyInstaller 5.13.2 (last PyInstaller with Windows 7 support).
+pyserial==3.5
+pyinstaller==5.13.2
+pytest==7.4.4
