@@ -46,6 +46,7 @@ class FakeArduino(object):
         self._hb_thread = None
         self._stop = threading.Event()
         self._lock = threading.Lock()
+        self._acked = False       # set when the app acknowledges hello
         self._button_state = {n: 0 for n in range(1, buttons + 1)}
         self.received = []        # messages received from the app (for tests)
 
@@ -165,6 +166,7 @@ class FakeArduino(object):
 
     def _handle_client(self, client):
         client.settimeout(0.2)
+        self._acked = False
         self._send(protocol.make_hello(buttons=self.buttons))
         self._send(protocol.make_pot(self._pot))
         self._hb_thread = threading.Thread(target=self._heartbeat_loop,
@@ -172,7 +174,21 @@ class FakeArduino(object):
                                            daemon=True)
         self._hb_thread.start()
         buffer = b""
+        # Repeat hello until the app acknowledges it. pyserial's
+        # socket:// open() drains the input buffer, so the very first
+        # hello can be lost: on a slow machine (seen on Windows 7 32-bit)
+        # the simulator sends hello before the client finishes opening,
+        # and the drain discards it. Without a repeat, the handshake then
+        # times out even though both sides are alive. Re-sending every
+        # 0.5 s (for up to 10 s) makes the handshake race-proof; the app
+        # answers the first hello it sees with {"t":"ok"}.
+        last_hello = time.time()
+        hello_deadline = last_hello + 10.0
         while not self._stop.is_set():
+            if not self._acked and time.time() < hello_deadline:
+                if time.time() - last_hello >= 0.5:
+                    self._send(protocol.make_hello(buttons=self.buttons))
+                    last_hello = time.time()
             try:
                 chunk = client.recv(256)
             except socket.timeout:
@@ -189,6 +205,8 @@ class FakeArduino(object):
                     self.received.append(msg)
                     if msg["t"] == "ping":
                         self._send(protocol.make_pong())
+                    elif msg["t"] == "ok":
+                        self._acked = True
 
     def _heartbeat_loop(self):
         while not self._stop.is_set():
