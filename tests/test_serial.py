@@ -118,9 +118,22 @@ def test_hello_is_repeated_until_acknowledged():
         raw.settimeout(5)
         first = raw.recv(4096)
         assert b'"hello"' in first
-        # Discard the first hello, then a repeated hello must arrive.
-        second = raw.recv(4096)
-        assert b'"hello"' in second
+        # The next chunks may first carry the pot message that the
+        # simulator sends right after hello at connect time (TCP does
+        # not preserve message boundaries), so keep reading until a
+        # repeated hello arrives. The simulator repeats it every 0.5 s
+        # until it is acknowledged.
+        deadline = time.time() + 5
+        seen_again = False
+        while time.time() < deadline:
+            try:
+                chunk = raw.recv(4096)
+            except _socket.timeout:
+                break
+            if b'"hello"' in chunk:
+                seen_again = True
+                break
+        assert seen_again, "no repeated hello arrived"
         raw.close()
     finally:
         sim.stop()
