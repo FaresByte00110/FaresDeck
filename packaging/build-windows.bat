@@ -184,7 +184,14 @@ if not defined MD5PY (
   exit /b 1
 )
 set "GOTMD5="
-for /f %%H in ('"%MD5PY%" -c "import hashlib,sys; print(hashlib.md5(open(sys.argv[1],'rb').read()).hexdigest())" "%~1"') do set "GOTMD5=%%H"
+set "MD5TMP=%TEMP%\faresdeck-md5.txt"
+if exist "%MD5TMP%" del "%MD5TMP%"
+REM NOTE: do not capture the hash with FOR /F - a quoted exe path at the
+REM start of a FOR /F command breaks on cmd (quote stripping). Writing
+REM the hash to a temp file and reading it with SET /P works instead.
+"%MD5PY%" -c "import hashlib,sys; open(sys.argv[2],'w').write(hashlib.md5(open(sys.argv[1],'rb').read()).hexdigest())" "%~1" "%MD5TMP%" >nul 2>nul
+if exist "%MD5TMP%" set /p GOTMD5=<"%MD5TMP%"
+if exist "%MD5TMP%" del "%MD5TMP%"
 if /i "%GOTMD5%"=="%~2" exit /b 0
 exit /b 1
 
