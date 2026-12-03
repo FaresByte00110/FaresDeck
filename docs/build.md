@@ -42,6 +42,12 @@ needed for the builds themselves (only the optional installer step uses
 Inno Setup). The whole run takes roughly 10–20 minutes on first run
 (mostly downloads), a few minutes afterwards.
 
+On 32-bit Windows the script builds only the 32-bit exe — a 64-bit
+Python cannot install there. That is fine: the 32-bit exe runs on
+64-bit Windows 7 and Windows 11 as well (WoW64), so one build covers
+all three targets. The separate 64-bit builds exist for users on a
+64-bit PC and are produced by the same script there.
+
 ## Building locally on Windows (manual)
 
 ```bat
