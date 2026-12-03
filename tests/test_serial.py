@@ -103,6 +103,29 @@ def test_disconnect_and_reconnect(connected_pair):
     assert mgr.device_info["id"] == "FARES-DECK"
 
 
+def test_hello_is_repeated_until_acknowledged():
+    """Regression test (Windows 7 32-bit): pyserial's socket:// open()
+    drains the input buffer, which can discard the simulator's first
+    hello on a slow machine. The simulator must repeat hello until the
+    app acknowledges it with ok. Here we throw the first hello away,
+    exactly like that drain does, and expect another one to follow."""
+    import socket as _socket
+
+    sim = FakeArduino()
+    sim.start()
+    try:
+        raw = _socket.create_connection(("127.0.0.1", sim.port), timeout=5)
+        raw.settimeout(5)
+        first = raw.recv(4096)
+        assert b'"hello"' in first
+        # Discard the first hello, then a repeated hello must arrive.
+        second = raw.recv(4096)
+        assert b'"hello"' in second
+        raw.close()
+    finally:
+        sim.stop()
+
+
 def test_connect_to_dead_port_fails_cleanly():
     statuses = []
     mgr = SerialManager(on_status=lambda s, d: statuses.append((s, d)))
