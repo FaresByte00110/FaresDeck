@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640">
+  <rect x="0" y="0" width="960" height="640" fill="#121417"/>
+  <text x="480" y="38" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="bold" fill="#E8EAED">Fares Deck — Wiring Diagram</text>
+  <text x="480" y="64" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9AA3AF">Arduino Nano V3 · 5 push buttons (D2–D6) · 1 potentiometer (A0)</text>
+
+  <!-- Arduino Nano board -->
+  <rect x="60" y="90" width="170" height="380" rx="10" fill="#1D2127" stroke="#2E343E" stroke-width="2"/>
+  <rect x="115" y="70" width="60" height="20" rx="4" fill="#2E343E"/>
+  <text x="145" y="84" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" fill="#9AA3AF">USB</text>
+  <text x="145" y="120" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="bold" fill="#E8EAED">Arduino Nano V3</text>
+  <text x="145" y="140" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#9AA3AF">ATmega328P</text>
+
+  <!-- Board pins (right edge) -->
+  <g font-family="Consolas, monospace" font-size="13" fill="#E8EAED">
+    <text x="216" y="174" text-anchor="end">D2</text>
+    <text x="216" y="209" text-anchor="end">D3</text>
+    <text x="216" y="244" text-anchor="end">D4</text>
+    <text x="216" y="279" text-anchor="end">D5</text>
+    <text x="216" y="314" text-anchor="end">D6</text>
+    <text x="216" y="354" text-anchor="end">A0</text>
+    <text x="216" y="394" text-anchor="end">5V</text>
+    <text x="216" y="434" text-anchor="end">GND</text>
+  </g>
+  <g fill="#2FBF71">
+    <circle cx="230" cy="170" r="5"/><circle cx="230" cy="205" r="5"/>
+    <circle cx="230" cy="240" r="5"/><circle cx="230" cy="275" r="5"/>
+    <circle cx="230" cy="310" r="5"/>
+  </g>
+  <circle cx="230" cy="350" r="5" fill="#F5A524"/>
+  <circle cx="230" cy="390" r="5" fill="#E5484D"/>
+  <circle cx="230" cy="430" r="5" fill="#888888"/>
+
+  <!-- Button signal wires D2-D6 (green elbows) -->
+  <g stroke="#2FBF71" stroke-width="2.5" fill="none">
+    <polyline points="230,170 380,170 380,125 560,125"/>
+    <polyline points="230,205 380,205 380,173 560,173"/>
+    <polyline points="230,240 380,240 380,221 560,221"/>
+    <polyline points="230,275 380,275 380,269 560,269"/>
+    <polyline points="230,310 380,310 380,317 560,317"/>
+  </g>
+  <g font-family="Consolas, monospace" font-size="11" fill="#2FBF71">
+    <text x="300" y="162">D2</text>
+    <text x="300" y="197">D3</text>
+    <text x="300" y="232">D4</text>
+    <text x="300" y="267">D5</text>
+    <text x="300" y="302">D6</text>
+  </g>
+
+  <!-- Buttons -->
+  <g>
+    <g>
+      <rect x="560" y="110" width="100" height="30" rx="6" fill="#1D2127" stroke="#2E343E" stroke-width="2"/>
+      <text x="610" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#E8EAED">BTN 1</text>
+      <circle cx="560" cy="125" r="4" fill="#2FBF71"/><circle cx="660" cy="125" r="4" fill="#888888"/>
+    </g>
+    <g>
+      <rect x="560" y="158" width="100" height="30" rx="6" fill="#1D2127" stroke="#2E343E" stroke-width="2"/>
+      <text x="610" y="178" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#E8EAED">BTN 2</text>
+      <circle cx="560" cy="173" r="4" fill="#2FBF71"/><circle cx="660" cy="173" r="4" fill="#888888"/>
+    </g>
+    <g>
+      <rect x="560" y="206" width="100" height="30" rx="6" fill="#1D2127" stroke="#2E343E" stroke-width="2"/>
+      <text x="610" y="226" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#E8EAED">BTN 3</text>
+      <circle cx="560" cy="221" r="4" fill="#2FBF71"/><circle cx="660" cy="221" r="4" fill="#888888"/>
+    </g>
+    <g>
+      <rect x="560" y="254" width="100" height="30" rx="6" fill="#1D2127" stroke="#2E343E" stroke-width="2"/>
+      <text x="610" y="274" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#E8EAED">BTN 4</text>
+      <circle cx="560" cy="269" r="4" fill="#2FBF71"/><circle cx="660" cy="269" r="4" fill="#888888"/>
+    </g>
+    <g>
+      <rect x="560" y="302" width="100" height="30" rx="6" fill="#1D2127" stroke="#2E343E" stroke-width="2"/>
+      <text x="610" y="322" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#E8EAED">BTN 5</text>
+      <circle cx="560" cy="317" r="4" fill="#2FBF71"/><circle cx="660" cy="317" r="4" fill="#888888"/>
+    </g>
+  </g>
+  <text x="610" y="358" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#9AA3AF">Buttons: one side to Dx, other side to GND</text>
+  <text x="610" y="376" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#9AA3AF">INPUT_PULLUP — LOW = pressed · no external resistors</text>
+
+  <!-- Button GND wires to the bus -->
+  <g stroke="#888888" stroke-width="2.5" fill="none">
+    <line x1="660" y1="125" x2="880" y2="125"/>
+    <line x1="660" y1="173" x2="880" y2="173"/>
+    <line x1="660" y1="221" x2="880" y2="221"/>
+    <line x1="660" y1="269" x2="880" y2="269"/>
+    <line x1="660" y1="317" x2="880" y2="317"/>
+  </g>
+
+  <!-- GND bus -->
+  <line x1="880" y1="125" x2="880" y2="600" stroke="#888888" stroke-width="3"/>
+  <text x="895" y="130" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="bold" fill="#888888">GND bus</text>
+  <g stroke="#888888" stroke-width="2.5">
+    <line x1="866" y1="600" x2="894" y2="600"/>
+    <line x1="871" y1="608" x2="889" y2="608"/>
+    <line x1="876" y1="616" x2="884" y2="616"/>
+  </g>
+
+  <!-- Potentiometer -->
+  <text x="740" y="440" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#9AA3AF">Potentiometer 10kΩ — middle pin to A0</text>
+  <circle cx="740" cy="480" r="32" fill="#1D2127" stroke="#F5A524" stroke-width="2"/>
+  <line x1="740" y1="480" x2="762" y2="458" stroke="#F5A524" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="740" cy="480" r="4" fill="#F5A524"/>
+  <circle cx="708" cy="518" r="4" fill="#E5484D"/>
+  <circle cx="740" cy="518" r="4" fill="#F5A524"/>
+  <circle cx="772" cy="518" r="4" fill="#888888"/>
+  <g font-family="Consolas, monospace" font-size="11" fill="#E8EAED">
+    <text x="708" y="536" text-anchor="middle">5V</text>
+    <text x="740" y="536" text-anchor="middle">A0</text>
+    <text x="772" y="536" text-anchor="middle">GND</text>
+  </g>
+
+  <!-- Pot wires -->
+  <polyline points="708,518 708,580 360,580 360,390 230,390" stroke="#E5484D" stroke-width="2.5" fill="none"/>
+  <polyline points="740,518 740,560 400,560 400,350 230,350" stroke="#F5A524" stroke-width="2.5" fill="none"/>
+  <line x1="772" y1="518" x2="880" y2="518" stroke="#888888" stroke-width="2.5"/>
+  <text x="520" y="574" font-family="Consolas, monospace" font-size="11" fill="#E5484D">5V</text>
+  <text x="570" y="554" font-family="Consolas, monospace" font-size="11" fill="#F5A524">A0</text>
+
+  <!-- Board GND wire -->
+  <polyline points="230,430 300,430 300,600 880,600" stroke="#888888" stroke-width="2.5" fill="none"/>
+
+  <!-- Legend -->
+  <rect x="60" y="500" width="220" height="110" rx="8" fill="#1D2127" stroke="#2E343E" stroke-width="2"/>
+  <text x="76" y="524" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="bold" fill="#E8EAED">Legend</text>
+  <line x1="76" y1="540" x2="106" y2="540" stroke="#2FBF71" stroke-width="3"/>
+  <text x="114" y="544" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#E8EAED">Button signal (D2–D6)</text>
+  <line x1="76" y1="562" x2="106" y2="562" stroke="#E5484D" stroke-width="3"/>
+  <text x="114" y="566" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#E8EAED">5V power</text>
+  <line x1="76" y1="584" x2="106" y2="584" stroke="#F5A524" stroke-width="3"/>
+  <text x="114" y="588" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#E8EAED">Analog (A0)</text>
+  <line x1="76" y1="606" x2="106" y2="606" stroke="#888888" stroke-width="3"/>
+  <text x="114" y="610" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#E8EAED">Ground (GND)</text>
+</svg>
