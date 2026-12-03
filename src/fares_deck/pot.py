@@ -48,6 +48,8 @@ class PotentiometerProcessor(object):
         self.alpha = 0.08 + 0.82 * (sensitivity - 1) / 9.0
         self.dead_zone = max(0, int(cfg.get("dead_zone", 2)))
         self.invert = bool(cfg.get("invert", False))
+        step = int(cfg.get("step", 1))
+        self.step = max(1, min(20, step))
         self._filtered = None      # float, EMA of raw value
         self._last_raw = None      # last raw sample seen
         self._last_mapped = None   # last emitted mapped value
@@ -118,9 +120,9 @@ class PotentiometerProcessor(object):
 
     def _delta_event(self, mapped, delta):
         if self.function == "volume":
-            return [("volume_delta", delta)]
+            return [("volume_delta", delta * self.step)]
         if self.function == "scroll":
-            return [("scroll_delta", delta)]
+            return [("scroll_delta", delta * self.step)]
         return [("value", mapped)]
 
     @property
