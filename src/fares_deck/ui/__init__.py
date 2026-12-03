@@ -1,0 +1,1 @@
+"""Fares Deck UI package."""
