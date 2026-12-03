@@ -6,7 +6,7 @@ from fares_deck import protocol
 def test_hello_round_trip():
     msg = protocol.make_hello()
     assert msg["id"] == "FARES-DECK"
-    assert msg["buttons"] == 5
+    assert msg["buttons"] == 11
     assert protocol.decode_line(protocol.encode(msg)) == msg
 
 
@@ -28,9 +28,14 @@ def test_pot_values():
 
 def test_button_number_range():
     assert protocol.decode_line('{"t":"btn","n":0,"s":1}') is None
-    assert protocol.decode_line('{"t":"btn","n":6,"s":1}') is None
+    # Default button count is 11 (firmware 1.1.0): 11 is valid, 12 is not.
+    assert protocol.decode_line('{"t":"btn","n":11,"s":1}') == {
+        "t": "btn", "n": 11, "s": 1}
+    assert protocol.decode_line('{"t":"btn","n":12,"s":1}') is None
     assert protocol.decode_line('{"t":"btn","n":6,"s":1}',
                                 button_count=8) == {"t": "btn", "n": 6, "s": 1}
+    assert protocol.decode_line('{"t":"btn","n":9,"s":1}',
+                                button_count=5) is None
     assert protocol.decode_line('{"t":"btn","n":1,"s":2}') is None
     assert protocol.decode_line('{"t":"btn","n":1.5,"s":1}') is None
 
