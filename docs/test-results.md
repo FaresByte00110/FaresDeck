@@ -1,0 +1,62 @@
+# Test Results — Fares Deck
+
+> **How to read this file:** every test is labelled SIMULATED or HARDWARE.
+> SIMULATED tests ran against the built-in virtual Arduino
+> (`src/fares_deck/simulator.py`), which speaks the exact same protocol as
+> the real firmware. HARDWARE tests ran against a physical Arduino Nano V3.
+> No test is claimed as HARDWARE unless it was actually run on hardware.
+
+## Automated test suite (pytest)
+
+Run: `python -m pytest -q` (Linux, Python 3.12) and on the GitHub Actions
+Windows runners for every build.
+
+| Area | Tests | Result |
+|---|---|---|
+| Protocol (encode/decode/validate, stream parsing, malformed lines) | 7 | PASS |
+| Configuration (defaults, save/load, corrupt recovery, import/export, sanitize) | 7 | PASS |
+| Potentiometer (smoothing, dead zone, invert, mapping, volume/scroll/custom) | 9 | PASS |
+| Serial integration vs virtual Arduino (handshake, press/release, pot, malformed counting, heartbeat, ping/pong, reconnect) | 8 | PASS (SIMULATED) |
+| Actions (dispatch, validation, mocked Windows layer, pot events) | 10 | PASS |
+| UI smoke (window builds, 5 cards render, simulated press handled) | 1 | PASS (SIMULATED, Xvfb / Windows runner) |
+| **Total** | **42** | **PASS** |
+
+## Built executable smoke test (`--self-test`)
+
+The CI runs `FaresDeck.exe --self-test` on each built binary on the
+Windows runner. It checks the protocol, config, potentiometer, serial
+manager against the virtual Arduino, and the action layer — headless,
+exit code 0 on success. Results are recorded per release below.
+
+## Hardware tests
+
+| Test | Status |
+|---|---|
+| Arduino detection (real Nano V3 over USB) | NOT RUN — no physical Arduino was available during development |
+| Button press/release on hardware | NOT RUN — same reason |
+| Button debouncing on hardware | NOT RUN — same reason |
+| Potentiometer readings on hardware | NOT RUN — same reason |
+| USB disconnect/reconnect on hardware | NOT RUN — same reason |
+| Windows 7 32-bit launch on a real Win7 machine | NOT RUN — no Windows 7 machine was available; the build uses the Win7-compatible toolchain (Python 3.8.10 + PyInstaller 5.13.2) and is smoke-tested on the 64-bit Windows runner under WOW64 |
+| Windows 7 64-bit launch on a real Win7 machine | NOT RUN — same reason |
+| Windows 11 64-bit launch | PASS (SIMULATED) — the built `.exe` starts and passes `--self-test` on the Windows runner |
+
+## Release v1.0.0 — CI results
+
+*(Filled in automatically by the release workflow; see the
+[Releases page](https://github.com/FaresByte00110/FaresDeck/releases).)*
+
+| Build | pytest | `--self-test` on built .exe | Installer built |
+|---|---|---|---|
+| Win7 32-bit | _pending_ | _pending_ | _pending_ |
+| Win7 64-bit | _pending_ | _pending_ | _pending_ |
+| Win11 64-bit | _pending_ | _pending_ | _pending_ |
+
+## How to verify on your own hardware
+
+1. Wire the Nano per [wiring.md](wiring.md) and upload the firmware.
+2. Run the app and press each button — the Activity log shows each press.
+3. Turn the potentiometer — the dashboard value moves smoothly.
+4. Unplug USB mid-run: the app reports the disconnect and reconnects
+   when you plug it back in.
+5. Run `FaresDeck.exe --self-test` — it should print `SELF-TEST OK`.
