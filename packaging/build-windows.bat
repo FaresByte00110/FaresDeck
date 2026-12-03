@@ -22,6 +22,8 @@ REM       installer when Inno Setup is installed.
 REM
 REM  Output: dist\FaresDeck-Win7-x86.exe (+ Setup), dist\FaresDeck-Win7-x64.exe
 REM          (+ Setup), dist\FaresDeck-Win11-x64.exe (+ Setup)
+REM          On 32-bit Windows only the 32-bit exe is built - it runs on
+REM          64-bit Windows 7 and Windows 11 too.
 REM  Needs: internet only if a Python architecture is missing.
 REM  No admin rights needed except for the Inno Setup installers
 REM  (optional step, skipped when iscc is missing).
@@ -48,6 +50,17 @@ if not defined PY38_32 if not defined PY38_64 (
   echo [--] No Python 3.8 found - it will be downloaded below.
 )
 
+REM ---- is this a 32-bit Windows? -------------------------------------
+REM A 64-bit Python cannot install on 32-bit Windows, so on such a
+REM machine only the 32-bit build is produced. That exe runs on 64-bit
+REM Windows 7 and Windows 11 too, so nothing is lost functionally.
+set "OS64=1"
+if /i "%PROCESSOR_ARCHITECTURE%"=="x86" set "OS64=0"
+if "%OS64%"=="0" (
+  echo [--] 32-bit Windows detected: building the 32-bit exe only.
+  echo      It runs on 64-bit Windows 7 and Windows 11 too.
+)
+
 REM ---- download whichever architecture is still missing --------------
 REM MD5 checksums published on https://www.python.org/downloads/release/python-3810/
 if not defined PY38_32 (
@@ -55,7 +68,7 @@ if not defined PY38_32 (
   if errorlevel 1 goto :fail
   set "PY38_32=%BUILD%\py38-32\python.exe"
 )
-if not defined PY38_64 (
+if "%OS64%"=="1" if not defined PY38_64 (
   call :ensure_python "3.8.10" "64" "%BUILD%\py38-64" "https://www.python.org/ftp/python/3.8.10/python-3.8.10-amd64.exe" "62cf1a12a5276b0259e8761d4cf4fe42" "28296784"
   if errorlevel 1 goto :fail
   set "PY38_64=%BUILD%\py38-64\python.exe"
@@ -64,17 +77,28 @@ if not defined PY38_64 (
 REM ---- build each target (all with the Win7-safe toolchain) ----------
 call :build_one "%PY38_32%" "requirements-win7.txt" "packaging\fares_deck_win7_32.spec" "FaresDeck-Win7-x86.exe" "FaresDeck-Win7-x86-Setup.exe" "x86"
 if errorlevel 1 goto :fail
-call :build_one "%PY38_64%" "requirements-win7.txt" "packaging\fares_deck_win7_64.spec" "FaresDeck-Win7-x64.exe" "FaresDeck-Win7-x64-Setup.exe" "x64"
-if errorlevel 1 goto :fail
-call :build_one "%PY38_64%" "requirements-win7.txt" "packaging\fares_deck_win11_64.spec" "FaresDeck-Win11-x64.exe" "FaresDeck-Win11-x64-Setup.exe" "x64"
-if errorlevel 1 goto :fail
+if "%OS64%"=="1" (
+  call :build_one "%PY38_64%" "requirements-win7.txt" "packaging\fares_deck_win7_64.spec" "FaresDeck-Win7-x64.exe" "FaresDeck-Win7-x64-Setup.exe" "x64"
+  if errorlevel 1 goto :fail
+  call :build_one "%PY38_64%" "requirements-win7.txt" "packaging\fares_deck_win11_64.spec" "FaresDeck-Win11-x64.exe" "FaresDeck-Win11-x64-Setup.exe" "x64"
+  if errorlevel 1 goto :fail
+) else (
+  echo [--] Skipping the 64-bit builds - this Windows is 32-bit.
+)
 
 echo.
-echo === ALL BUILDS OK ===
-echo   dist\FaresDeck-Win7-x86.exe
-echo   dist\FaresDeck-Win7-x64.exe
-echo   dist\FaresDeck-Win11-x64.exe
-echo   (+ the matching *-Setup.exe installers, when Inno Setup is present)
+if "%OS64%"=="1" (
+  echo === ALL BUILDS OK ===
+  echo   dist\FaresDeck-Win7-x86.exe
+  echo   dist\FaresDeck-Win7-x64.exe
+  echo   dist\FaresDeck-Win11-x64.exe
+  echo   (+ the matching *-Setup.exe installers, when Inno Setup is present)
+) else (
+  echo === BUILD OK - 32-bit exe only ===
+  echo   dist\FaresDeck-Win7-x86.exe
+  echo   This exe runs on 32-bit and 64-bit Windows 7 and Windows 11.
+  echo   (+ FaresDeck-Win7-x86-Setup.exe, when Inno Setup is present)
+)
 echo.
 pause
 exit /b 0
