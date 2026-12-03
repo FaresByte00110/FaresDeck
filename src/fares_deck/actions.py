@@ -4,9 +4,12 @@ An action is the dict stored in the configuration for one button:
 
     {"type": "launch_app"|"open_file"|"open_folder"|"hotkey"|
              "volume_up"|"volume_down"|"volume_mute"|
-             "media_play_pause"|"media_next"|"media_prev"|"none",
-     "path": "<file/folder/app path, when relevant>",
-     "keys": ["ctrl", "alt", "t"]}   # hotkey only
+             "media_play_pause"|"media_next"|"media_prev"|
+             "open_url"|"lock_pc"|"type_text"|"screenshot"|
+             "switch_profile"|"none",
+     "path": "<file/folder/app path or URL, when relevant>",
+     "keys": ["ctrl", "alt", "t"],   # hotkey only
+     "text": "<text to type>"}        # type_text only
 
 Execution is defensive: a missing file, an unknown key, or a platform that
 cannot perform the action is reported as a (success=False, message) result —
@@ -16,12 +19,17 @@ Volume and media actions go through win32util (SendInput virtual keys), so
 they work on Windows 7 and Windows 11 without admin rights and without any
 audio library. On non-Windows platforms they report "not available".
 
+"switch_profile" is intercepted by the application itself (it cycles the
+active profile); actions.execute() deliberately does not perform it.
+
 Python 3.8 compatible.
 """
 
+import datetime
 import os
 import subprocess
 import sys
+import webbrowser
 
 from . import win32util
 
@@ -42,6 +50,47 @@ def _launch(path):
         return True, "launched %s" % os.path.basename(path)
     except OSError as exc:
         return False, "could not launch: %s" % exc
+
+
+def _open_url(path):
+    """Open a URL in the default browser."""
+    url = (path or "").strip()
+    if not url:
+        return False, "no URL configured for this button"
+    if "://" not in url:
+        url = "https://" + url
+    try:
+        if webbrowser.open(url):
+            return True, "opened %s" % url
+        return False, "could not open URL: %s" % url
+    except Exception as exc:  # noqa: BLE001 - report, don't crash
+        return False, "could not open URL: %s" % exc
+
+
+def _take_screenshot():
+    """Capture the screen to ~/Pictures/FaresDeck-YYYYMMDD-HHMMSS.png.
+
+    Pillow (ImageGrab) is optional: when it is unavailable the action
+    reports failure instead of crashing.
+    """
+    try:
+        from PIL import ImageGrab
+    except ImportError:
+        return False, "screenshots need Pillow (not installed)"
+    pictures = os.path.join(os.path.expanduser("~"), "Pictures")
+    try:
+        os.makedirs(pictures, exist_ok=True)
+    except OSError:
+        pass
+    name = "FaresDeck-%s.png" % datetime.datetime.now().strftime(
+        "%Y%m%d-%H%M%S")
+    dest = os.path.join(pictures, name)
+    try:
+        image = ImageGrab.grab()
+        image.save(dest, "PNG")
+    except Exception as exc:  # noqa: BLE001 - report, don't crash
+        return False, "screenshot failed: %s" % exc
+    return True, "screenshot saved to %s" % dest
 
 
 def execute(action):
@@ -94,6 +143,30 @@ def execute(action):
             return True, "previous track"
         return False, "media keys not available on this system"
 
+    if atype == "open_url":
+        return _open_url(action.get("path", ""))
+
+    if atype == "lock_pc":
+        if win32util.lock_workstation():
+            return True, "computer locked"
+        return False, "lock not available on this system"
+
+    if atype == "type_text":
+        text = action.get("text", "")
+        if not text:
+            return False, "no text configured for this button"
+        if win32util.type_text(text):
+            return True, "typed %d characters" % len(text)
+        return False, "typing not available on this system"
+
+    if atype == "screenshot":
+        return _take_screenshot()
+
+    if atype == "switch_profile":
+        # Handled by the application (it cycles the active profile);
+        # executing it here would do nothing useful.
+        return False, "switch_profile is handled by the app"
+
     return False, "unknown action type: %s" % atype
 
 
@@ -141,12 +214,25 @@ def describe(action):
         "media_play_pause": "Play / pause",
         "media_next": "Next track",
         "media_prev": "Previous track",
+        "open_url": "Open URL",
+        "lock_pc": "Lock computer",
+        "type_text": "Type text",
+        "screenshot": "Take screenshot",
+        "switch_profile": "Switch profile",
     }
     text = labels.get(atype, atype)
     if atype in ("launch_app", "open_file", "open_folder"):
         path = action.get("path") or ""
         if path:
             text += ": " + os.path.basename(path)
+    elif atype == "open_url":
+        url = action.get("path") or ""
+        if url:
+            text += ": " + url
+    elif atype == "type_text":
+        value = action.get("text") or ""
+        if value:
+            text += ": " + (value[:24] + ("..." if len(value) > 24 else ""))
     elif atype == "hotkey":
         keys = action.get("keys") or []
         if keys:
