@@ -22,12 +22,17 @@ re-enabled (via GitHub Support), build on a Windows PC instead:
 
 1. Clone the repo (or download it as a ZIP and extract it).
 2. Double-click **`packaging\build-windows.bat`**.
-3. The script downloads the three official Python installers on first
-   run (3.8.10 32-bit, 3.8.10 64-bit, 3.12.4 64-bit), installs them to
-   `C:\FaresDeckBuild\`, then for each target: installs the pinned
-   dependencies, runs the test suite, builds the `.exe` with PyInstaller,
-   smoke-tests it (`--self-test`), and builds the Inno Setup installer
-   when Inno Setup 6 is installed.
+3. The script finds your existing Python 3.8 and uses it (Python 3.8 is
+   the last version that runs on Windows 7, so it is exactly the right
+   toolchain). If only one architecture is installed, it downloads the
+   official Python 3.8.10 installer for the missing one (32-bit for the
+   Win7 32-bit build, 64-bit for the other two) to `C:\FaresDeckBuild\`.
+   Then for each target: installs the pinned dependencies, runs the
+   test suite, builds the `.exe` with PyInstaller 5.13.2, smoke-tests
+   it (`--self-test`), and builds the Inno Setup installer when Inno
+   Setup 6 is installed. All three local builds use the Win7-safe
+   toolchain (Python 3.8 + PyInstaller 5.13.2); the same binaries run
+   on Windows 11 too.
 4. Results land in `dist\`:
    `FaresDeck-Win7-x86.exe`, `FaresDeck-Win7-x64.exe`,
    `FaresDeck-Win11-x64.exe` (plus the matching `*-Setup.exe` installers).
