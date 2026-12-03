@@ -53,7 +53,7 @@ def self_test():
         import os
         cm = config_mod.ConfigManager(config_dir=tmpdir)
         cm.load()
-        assert len(cm.data["buttons"]) == 5
+        assert len(cm.data["buttons"]) == 11
         assert cm.save()
         cm2 = config_mod.ConfigManager(config_dir=tmpdir)
         cm2.load()
@@ -63,7 +63,7 @@ def self_test():
             fh.write("{not json")
         cm3 = config_mod.ConfigManager(config_dir=tmpdir)
         cm3.load()
-        assert len(cm3.data["buttons"]) == 5
+        assert len(cm3.data["buttons"]) == 11
         assert os.path.exists(cm3.corrupt_path) or os.path.exists(
             cm3.backup_path)
 
