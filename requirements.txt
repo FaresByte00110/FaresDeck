@@ -1,0 +1,6 @@
+# Runtime dependency (Windows 7 and Windows 11).
+# pyserial 3.5 is the last version supporting Python 3.8 and Windows 7.
+pyserial==3.5
+
+# Development / testing only (not bundled in the .exe).
+pytest==7.4.4
