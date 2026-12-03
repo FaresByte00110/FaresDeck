@@ -1,0 +1,103 @@
+name: Build Windows executables
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: win7-32
+            python: "3.8.10"
+            arch: x86
+            requirements: requirements-win7.txt
+            spec: packaging/fares_deck_win7_32.spec
+            exe: FaresDeck-Win7-x86.exe
+            setup: FaresDeck-Win7-x86-Setup.exe
+          - label: win7-64
+            python: "3.8.10"
+            arch: x64
+            requirements: requirements-win7.txt
+            spec: packaging/fares_deck_win7_64.spec
+            exe: FaresDeck-Win7-x64.exe
+            setup: FaresDeck-Win7-x64-Setup.exe
+          - label: win11-64
+            python: "3.12"
+            arch: x64
+            requirements: requirements-win11.txt
+            spec: packaging/fares_deck_win11_64.spec
+            exe: FaresDeck-Win11-x64.exe
+            setup: FaresDeck-Win11-x64-Setup.exe
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python }} (${{ matrix.arch }})
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ matrix.arch }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ${{ matrix.requirements }}
+          pip install pillow
+
+      - name: Run test suite
+        run: python -m pytest -q
+
+      - name: Generate icon
+        run: python packaging/generate_icon.py
+
+      - name: Build executable with PyInstaller
+        run: pyinstaller ${{ matrix.spec }} --noconfirm
+
+      - name: Smoke-test the built executable
+        run: |
+          dist\${{ matrix.exe }} --self-test
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Build installer with Inno Setup
+        run: |
+          iscc /DAppExe=${{ matrix.exe }} /DAppArch=${{ matrix.arch }} /DSetupName=${{ matrix.setup }} packaging\fares_deck.iss
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.label }}
+          path: |
+            dist/${{ matrix.exe }}
+            dist/${{ matrix.setup }}
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-2022
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" release-files/* `
+            --title "Fares Deck ${{ github.ref_name }}" `
+            --notes "Standalone Windows executables (no Python needed). See docs/test-results.md for exactly what was tested. The Win7 builds use Python 3.8.10 + PyInstaller 5.13.2 and are smoke-tested on the Windows runner; they are not tested on a real Windows 7 machine, and hardware tests use the built-in simulator."
