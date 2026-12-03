@@ -50,10 +50,10 @@ exit code 0 on success. Results are recorded per release below.
 
 | Test | Status |
 |---|---|
-| Arduino detection (real Nano V3 over USB) | NOT RUN — no physical Arduino was available during development |
-| Button press/release on hardware | NOT RUN — same reason |
+| Arduino detection (real Nano V3 over USB) | PASS — firmware uploaded to the Nano (Arduino IDE 1.8.19, ATmega328P) on 2026-12-03 and the app connected on COM5 (CH340) with a successful hello handshake |
+| Button press/release on hardware | NOT RUN yet — press each button and check the Activity log |
 | Button debouncing on hardware | NOT RUN — same reason |
-| Potentiometer readings on hardware | NOT RUN — same reason |
+| Potentiometer readings on hardware | NOT RUN yet — turn the knob and check the dashboard value |
 | USB disconnect/reconnect on hardware | NOT RUN — same reason |
 | Windows 7 32-bit launch on a real Win7 machine | PASS — the built `FaresDeck-Win7-x86.exe` was built and smoke-tested on a real Windows 7 32-bit machine (2026-12-03): 44 pytest tests passed and the exe's `--self-test` printed `SELF-TEST OK` |
 | Windows 7 64-bit launch on a real Win7 machine | NOT RUN — no 64-bit Windows machine was available; the 32-bit exe runs on 64-bit Windows 7 via WOW64 |
