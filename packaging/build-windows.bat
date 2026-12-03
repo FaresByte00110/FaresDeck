@@ -6,20 +6,21 @@ REM  Run from the FaresDeck repository root:
 REM      packaging\build-windows.bat
 REM
 REM  What it does:
-REM    1. Makes sure the three needed Pythons exist (downloads the
-REM       official installers from python.org on first run):
-REM         Python 3.8.10 32-bit  -> Win7 32-bit build
-REM         Python 3.8.10 64-bit  -> Win7 64-bit build
-REM         Python 3.12.x 64-bit  -> Win11 64-bit build
-REM    2. Installs pyserial + PyInstaller + pytest + Pillow into each.
+REM    1. Finds your existing Python 3.8 (the last Python that runs on
+REM       Windows 7) and uses it. If a needed architecture is missing
+REM       (32-bit for the Win7 32-bit build, 64-bit for the others), it
+REM       downloads the official Python 3.8.10 installer from python.org
+REM       and installs it to C:\FaresDeckBuild\ on first run.
+REM    2. Installs pyserial + PyInstaller 5.13.2 + pytest + Pillow.
 REM    3. Runs the test suite, builds each .exe, smoke-tests it
 REM       (FaresDeck.exe --self-test), and builds the Inno Setup
 REM       installer when Inno Setup is installed.
 REM
 REM  Output: dist\FaresDeck-Win7-x86.exe (+ Setup), dist\FaresDeck-Win7-x64.exe
 REM          (+ Setup), dist\FaresDeck-Win11-x64.exe (+ Setup)
-REM  Needs: internet on first run. No admin rights needed except for the
-REM  Inno Setup installers (optional step, skipped when iscc is missing).
+REM  Needs: internet only if a Python architecture is missing.
+REM  No admin rights needed except for the Inno Setup installers
+REM  (optional step, skipped when iscc is missing).
 REM ======================================================================
 setlocal EnableDelayedExpansion
 
@@ -33,20 +34,34 @@ echo === Fares Deck local build ===
 echo Repo: %ROOT%
 echo.
 
-REM ---- ensure the three Pythons exist -------------------------------
-call :ensure_python "3.8.10" "32" "%BUILD%\py38-32" "https://www.python.org/ftp/python/3.8.10/python-3.8.10.exe"
-if errorlevel 1 goto :fail
-call :ensure_python "3.8.10" "64" "%BUILD%\py38-64" "https://www.python.org/ftp/python/3.8.10/python-3.8.10-amd64.exe"
-if errorlevel 1 goto :fail
-call :ensure_python "3.12.4" "64" "%BUILD%\py312-64" "https://www.python.org/ftp/python/3.12.4/python-3.12.4-amd64.exe"
-if errorlevel 1 goto :fail
+REM ---- find your existing Python 3.8 (32-bit and/or 64-bit) ----------
+set "PY38_32="
+set "PY38_64="
+call :detect_python38
+if defined PY38_32 echo [ok] Found Python 3.8 32-bit: %PY38_32%
+if defined PY38_64 echo [ok] Found Python 3.8 64-bit: %PY38_64%
+if not defined PY38_32 if not defined PY38_64 (
+  echo [--] No Python 3.8 found - it will be downloaded below.
+)
 
-REM ---- build each target --------------------------------------------
-call :build_one "%BUILD%\py38-32\python.exe" "requirements-win7.txt" "packaging\fares_deck_win7_32.spec" "FaresDeck-Win7-x86.exe" "FaresDeck-Win7-x86-Setup.exe" "x86"
+REM ---- download whichever architecture is still missing --------------
+if not defined PY38_32 (
+  call :ensure_python "3.8.10" "32" "%BUILD%\py38-32" "https://www.python.org/ftp/python/3.8.10/python-3.8.10.exe"
+  if errorlevel 1 goto :fail
+  set "PY38_32=%BUILD%\py38-32\python.exe"
+)
+if not defined PY38_64 (
+  call :ensure_python "3.8.10" "64" "%BUILD%\py38-64" "https://www.python.org/ftp/python/3.8.10/python-3.8.10-amd64.exe"
+  if errorlevel 1 goto :fail
+  set "PY38_64=%BUILD%\py38-64\python.exe"
+)
+
+REM ---- build each target (all with the Win7-safe toolchain) ----------
+call :build_one "%PY38_32%" "requirements-win7.txt" "packaging\fares_deck_win7_32.spec" "FaresDeck-Win7-x86.exe" "FaresDeck-Win7-x86-Setup.exe" "x86"
 if errorlevel 1 goto :fail
-call :build_one "%BUILD%\py38-64\python.exe" "requirements-win7.txt" "packaging\fares_deck_win7_64.spec" "FaresDeck-Win7-x64.exe" "FaresDeck-Win7-x64-Setup.exe" "x64"
+call :build_one "%PY38_64%" "requirements-win7.txt" "packaging\fares_deck_win7_64.spec" "FaresDeck-Win7-x64.exe" "FaresDeck-Win7-x64-Setup.exe" "x64"
 if errorlevel 1 goto :fail
-call :build_one "%BUILD%\py312-64\python.exe" "requirements-win11.txt" "packaging\fares_deck_win11_64.spec" "FaresDeck-Win11-x64.exe" "FaresDeck-Win11-x64-Setup.exe" "x64"
+call :build_one "%PY38_64%" "requirements-win7.txt" "packaging\fares_deck_win11_64.spec" "FaresDeck-Win11-x64.exe" "FaresDeck-Win11-x64-Setup.exe" "x64"
 if errorlevel 1 goto :fail
 
 echo.
@@ -65,6 +80,24 @@ echo === BUILD FAILED - see the error above ===
 echo.
 pause
 exit /b 1
+
+REM ---- :detect_python38 ----------------------------------------------
+REM Probes the py launcher and plain python for a Python 3.8 and records
+REM its real python.exe path per architecture in PY38_32 / PY38_64.
+:detect_python38
+for %%L in ("py -3.8-32" "py -3.8-64" "py -3.8" "python") do (
+  for /f "tokens=*" %%V in ('%%~L -c "import sys; print(sys.version_info[0]*10+sys.version_info[1])" 2^>nul') do (
+    if "%%V"=="38" (
+      for /f "tokens=*" %%B in ('%%~L -c "import struct; print(struct.calcsize(\"P\")*8)" 2^>nul') do (
+        for /f "tokens=*" %%E in ('%%~L -c "import sys; print(sys.executable)" 2^>nul') do (
+          if "%%B"=="32" if not defined PY38_32 set "PY38_32=%%E"
+          if "%%B"=="64" if not defined PY38_64 set "PY38_64=%%E"
+        )
+      )
+    )
+  )
+)
+exit /b 0
 
 REM ---- :ensure_python version arch targetdir url ---------------------
 REM Installs the Python if targetdir\python.exe does not exist yet.
