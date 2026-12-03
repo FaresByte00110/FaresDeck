@@ -67,6 +67,17 @@ def _open_url(path):
         return False, "could not open URL: %s" % exc
 
 
+def _pictures_dir():
+    """Return the folder screenshots are saved to.
+
+    Kept as a tiny helper (instead of inlining the path) so tests can
+    redirect it deterministically: on Windows, os.path.expanduser("~")
+    ignores a patched HOME and resolves via USERPROFILE, so a test
+    cannot redirect the folder with an env var alone.
+    """
+    return os.path.join(os.path.expanduser("~"), "Pictures")
+
+
 def _take_screenshot():
     """Capture the screen to ~/Pictures/FaresDeck-YYYYMMDD-HHMMSS.png.
 
@@ -77,7 +88,7 @@ def _take_screenshot():
         from PIL import ImageGrab
     except ImportError:
         return False, "screenshots need Pillow (not installed)"
-    pictures = os.path.join(os.path.expanduser("~"), "Pictures")
+    pictures = _pictures_dir()
     try:
         os.makedirs(pictures, exist_ok=True)
     except OSError:
