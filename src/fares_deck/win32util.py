@@ -59,6 +59,7 @@ INPUT_KEYBOARD = 1
 INPUT_MOUSE = 0
 KEYEVENTF_KEYUP = 0x0002
 KEYEVENTF_EXTENDEDKEY = 0x0001
+KEYEVENTF_UNICODE = 0x0004
 MOUSEEVENTF_WHEEL = 0x0800
 WHEEL_DELTA = 120
 
@@ -120,6 +121,51 @@ def _key_event(vk, key_up):
                         dwFlags=KEYEVENTF_KEYUP if key_up else 0,
                         time=0, dwExtraInfo=None)
     return _Input(type=INPUT_KEYBOARD, u=_InputUnion(ki=ki))
+
+
+def lock_workstation():
+    """Lock the PC (Windows lock screen). Returns True when sent."""
+    if not IS_WINDOWS or _user32 is None:
+        return False
+    try:
+        return bool(_user32.LockWorkStation())
+    except Exception:
+        return False
+
+
+def type_text(text):
+    """Type a string as Unicode keyboard input (SendInput).
+
+    Each character is sent as a KEYEVENTF_UNICODE key down/up pair, so
+    any Unicode text works regardless of keyboard layout. Newlines are
+    sent as Return, tabs as Tab. Returns True when everything was sent.
+    Non-Windows platforms return False.
+    """
+    if not IS_WINDOWS or _user32 is None or not text:
+        return False
+    inputs = []
+    for ch in text:
+        if ch == "\n":
+            inputs.append(_key_event(VK["enter"], False))
+            inputs.append(_key_event(VK["enter"], True))
+            continue
+        if ch == "\t":
+            inputs.append(_key_event(VK["tab"], False))
+            inputs.append(_key_event(VK["tab"], True))
+            continue
+        if ch == "\r":
+            continue
+        ki_down = _KeyboardInput(wVk=0, wScan=ord(ch),
+                                 dwFlags=KEYEVENTF_UNICODE,
+                                 time=0, dwExtraInfo=None)
+        ki_up = _KeyboardInput(wVk=0, wScan=ord(ch),
+                               dwFlags=KEYEVENTF_UNICODE | KEYEVENTF_KEYUP,
+                               time=0, dwExtraInfo=None)
+        inputs.append(_Input(type=INPUT_KEYBOARD,
+                             u=_InputUnion(ki=ki_down)))
+        inputs.append(_Input(type=INPUT_KEYBOARD,
+                             u=_InputUnion(ki=ki_up)))
+    return _send_input(inputs)
 
 
 def press_key(vk):
