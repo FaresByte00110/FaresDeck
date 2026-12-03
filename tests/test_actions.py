@@ -162,7 +162,10 @@ def test_screenshot_saves_to_pictures(monkeypatch, tmp_path):
                 fh.write(b"fake png")
 
     monkeypatch.setattr(ImageGrab, "grab", lambda: _FakeImage())
-    monkeypatch.setenv("HOME", str(tmp_path))
+    # Redirect the destination directly: patching HOME alone does not
+    # redirect os.path.expanduser("~") on Windows (it uses USERPROFILE).
+    monkeypatch.setattr(
+        actions_mod, "_pictures_dir", lambda: str(tmp_path / "Pictures"))
     ok, msg = actions_mod.execute({"type": "screenshot"})
     assert ok
     pictures = tmp_path / "Pictures"
