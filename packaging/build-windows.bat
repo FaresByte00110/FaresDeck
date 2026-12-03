@@ -112,9 +112,23 @@ if exist "%PYDIR%\python.exe" (
 )
 echo [..] Downloading Python %PYVER% %PYARCH%-bit ...
 set "INSTALLER=%BUILD%\python-%PYVER%-%PYARCH%.exe"
-powershell -NoProfile -Command "Invoke-WebRequest -Uri '%PYURL%' -OutFile '%INSTALLER%'"
-if errorlevel 1 (
+REM Download with Python itself (urllib) - works even on Windows 7 where
+REM PowerShell 2.0 has no Invoke-WebRequest. Fall back to certutil,
+REM then bitsadmin, when no Python is available yet.
+if defined PY38_32 (
+  "%PY38_32%" -c "import urllib.request,sys; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])" "%PYURL%" "%INSTALLER%"
+) else if defined PY38_64 (
+  "%PY38_64%" -c "import urllib.request,sys; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])" "%PYURL%" "%INSTALLER%"
+) else (
+  certutil -urlcache -f "%PYURL%" "%INSTALLER%" >nul 2>nul
+)
+if not exist "%INSTALLER%" (
+  echo [..] First download method failed, trying bitsadmin ...
+  bitsadmin /transfer FaresDeckDownload /download /priority normal "%PYURL%" "%INSTALLER%" >nul 2>nul
+)
+if not exist "%INSTALLER%" (
   echo [!!] Download failed: %PYURL%
+  echo      Check your internet connection, then run the script again.
   exit /b 1
 )
 echo [..] Installing Python %PYVER% %PYARCH%-bit to %PYDIR% ...
