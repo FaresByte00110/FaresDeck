@@ -16,7 +16,7 @@
 #endif
 
 #define MyAppName "Fares Deck"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "Fares"
 #define MyAppURL "https://github.com/FaresByte00110/FaresDeck"
 
