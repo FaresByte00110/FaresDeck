@@ -7,7 +7,7 @@ Both sides speak exactly the messages defined here.
 Transport: 115200 baud, 8N1, one JSON object per line, LF terminated.
 
 Messages Arduino -> PC:
-    {"t":"hello","id":"FARES-DECK","fw":"1.0.0","buttons":5,"pot":true}
+    {"t":"hello","id":"FARES-DECK","fw":"1.1.0","buttons":11,"pot":true}
     {"t":"btn","n":1,"s":1}        button press (s=1) / release (s=0)
     {"t":"pot","v":512}            potentiometer raw value 0..1023
     {"t":"pong"}                   reply to {"t":"ping"}
@@ -23,7 +23,7 @@ Rules:
 - Unknown message types and out-of-range values are rejected (counted as
   malformed), never raise, and never crash the application.
 - Button numbers are 1-based and validated against the declared button count
-  (default 5, taken from the hello message when known).
+  (default 11, taken from the hello message when known).
 
 Python 3.8 compatible (Windows 7 builds use Python 3.8).
 """
@@ -31,8 +31,8 @@ Python 3.8 compatible (Windows 7 builds use Python 3.8).
 import json
 
 DEVICE_ID = "FARES-DECK"
-FIRMWARE_VERSION = "1.0.0"
-DEFAULT_BUTTON_COUNT = 5
+FIRMWARE_VERSION = "1.1.0"
+DEFAULT_BUTTON_COUNT = 11
 POT_MIN = 0
 POT_MAX = 1023
 
