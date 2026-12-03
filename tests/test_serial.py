@@ -41,7 +41,7 @@ def connected_pair():
 def test_handshake_identifies_device(connected_pair):
     _sim, mgr, _events, statuses = connected_pair
     assert mgr.device_info["id"] == "FARES-DECK"
-    assert mgr.device_info["buttons"] == 5
+    assert mgr.device_info["buttons"] == 11
     assert mgr.port.startswith("socket://")
     assert any(s == "connected" for s, _ in statuses)
 
