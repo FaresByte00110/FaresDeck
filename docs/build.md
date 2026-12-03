@@ -14,7 +14,30 @@
 Everything except pyserial is Python's standard library, which is why the
 builds stay small and Windows 7-compatible.
 
-## Building locally on Windows
+## Building on your own Windows PC (recommended)
+
+GitHub Actions is disabled on the maintainer's account, so the automated
+workflow in `.github/workflows/` cannot run there. Until Actions is
+re-enabled (via GitHub Support), build on a Windows PC instead:
+
+1. Clone the repo (or download it as a ZIP and extract it).
+2. Double-click **`packaging\build-windows.bat`**.
+3. The script downloads the three official Python installers on first
+   run (3.8.10 32-bit, 3.8.10 64-bit, 3.12.4 64-bit), installs them to
+   `C:\FaresDeckBuild\`, then for each target: installs the pinned
+   dependencies, runs the test suite, builds the `.exe` with PyInstaller,
+   smoke-tests it (`--self-test`), and builds the Inno Setup installer
+   when Inno Setup 6 is installed.
+4. Results land in `dist\`:
+   `FaresDeck-Win7-x86.exe`, `FaresDeck-Win7-x64.exe`,
+   `FaresDeck-Win11-x64.exe` (plus the matching `*-Setup.exe` installers).
+
+No Python installation is needed beforehand and no admin rights are
+needed for the builds themselves (only the optional installer step uses
+Inno Setup). The whole run takes roughly 10–20 minutes on first run
+(mostly downloads), a few minutes afterwards.
+
+## Building locally on Windows (manual)
 
 ```bat
 git clone https://github.com/FaresByte00110/FaresDeck.git
@@ -36,6 +59,12 @@ iscc packaging\fares_deck_win7_64.iss
 ```
 
 ## Automated builds (GitHub Actions)
+
+> **Currently inactive:** GitHub Actions is disabled on the maintainer's
+> account, so this workflow does not run. It is kept in the repo so the
+> builds work unchanged once Actions is re-enabled (contact GitHub
+> Support to re-enable it). Until then, use
+> `packaging\build-windows.bat` on a Windows PC (see above).
 
 `.github/workflows/build-windows.yml` builds all three executables on
 Windows runners:
