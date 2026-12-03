@@ -1,6 +1,12 @@
-# Runtime dependency (Windows 7 and Windows 11).
+# Runtime dependencies (Windows 7 and Windows 11).
 # pyserial 3.5 is the last version supporting Python 3.8 and Windows 7.
 pyserial==3.5
+# Pillow 10.4.0 is the last version supporting Python 3.8; needed at
+# runtime for screenshots (ImageGrab) and the system-tray icon.
+Pillow==10.4.0
+# pystray 0.19.x is the last line supporting Python 3.8; the system tray
+# is optional — the app runs without it if pystray cannot be imported.
+pystray>=0.19,<0.20
 
 # Development / testing only (not bundled in the .exe).
 pytest==7.4.4
