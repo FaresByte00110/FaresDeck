@@ -18,9 +18,9 @@ for the local build (see the note below).
 | Configuration (defaults, save/load, corrupt recovery, import/export, sanitize) | 7 | PASS |
 | Potentiometer (smoothing, dead zone, invert, mapping, volume/scroll/custom) | 9 | PASS |
 | Serial integration vs virtual Arduino (handshake, press/release, pot, malformed counting, heartbeat, ping/pong, reconnect, hello repeat) | 9 | PASS (SIMULATED) |
-| Actions (dispatch, validation, mocked Windows layer, pot events) | 10 | PASS |
+| Actions (dispatch, validation, mocked Windows layer, pot events) | 11 | PASS |
 | UI smoke (window builds, 5 cards render, simulated press handled) | 1 | PASS (SIMULATED, Xvfb / Windows runner) |
-| **Total** | **43** | **PASS** |
+| **Total** | **44** | **PASS** |
 
 ### Note: Windows 7 32-bit run found a real bug (fixed)
 
