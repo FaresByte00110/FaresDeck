@@ -8,18 +8,36 @@
 
 ## Automated test suite (pytest)
 
-Run: `python -m pytest -q` (Linux, Python 3.12) and on the GitHub Actions
-Windows runners for every build.
+Run: `python -m pytest -q` (Linux, Python 3.12), on the GitHub Actions
+Windows runners for every build, and on a real Windows 7 32-bit machine
+for the local build (see the note below).
 
 | Area | Tests | Result |
 |---|---|---|
 | Protocol (encode/decode/validate, stream parsing, malformed lines) | 7 | PASS |
 | Configuration (defaults, save/load, corrupt recovery, import/export, sanitize) | 7 | PASS |
 | Potentiometer (smoothing, dead zone, invert, mapping, volume/scroll/custom) | 9 | PASS |
-| Serial integration vs virtual Arduino (handshake, press/release, pot, malformed counting, heartbeat, ping/pong, reconnect) | 8 | PASS (SIMULATED) |
+| Serial integration vs virtual Arduino (handshake, press/release, pot, malformed counting, heartbeat, ping/pong, reconnect, hello repeat) | 9 | PASS (SIMULATED) |
 | Actions (dispatch, validation, mocked Windows layer, pot events) | 10 | PASS |
 | UI smoke (window builds, 5 cards render, simulated press handled) | 1 | PASS (SIMULATED, Xvfb / Windows runner) |
-| **Total** | **42** | **PASS** |
+| **Total** | **43** | **PASS** |
+
+### Note: Windows 7 32-bit run found a real bug (fixed)
+
+The first run of the suite on a real Windows 7 32-bit machine failed
+5 tests (4 serial integration + UI smoke): the simulated connection
+never completed, stuck at "connecting". Root cause was a race:
+pyserial's `socket://` open() drains the input buffer, and the
+simulator sends its hello immediately on connect — on the slower
+machine the hello arrived before the drain and was discarded, so the
+handshake timed out. On Linux the client usually won the race, which
+is why the suite was green there. Fix: the simulator now repeats
+hello every 0.5 s until the app acknowledges it with `{"t":"ok"}`
+(`src/fares_deck/simulator.py`), with a regression test
+`test_hello_is_repeated_until_acknowledged`. The same fix also makes
+the real firmware handshake more robust (the real Arduino sends hello
+once after its reset-on-open reboot, so this only affects the
+simulator path).
 
 ## Built executable smoke test (`--self-test`)
 
