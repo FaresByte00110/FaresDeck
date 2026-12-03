@@ -63,6 +63,13 @@ The `.exe` appears in `dist\`. Use `requirements-win11.txt` and
 `fares_deck_win11_64.spec` for the Windows 11 build; for the 32-bit build
 use a 32-bit Python 3.8 (`py -3.8-32`) with `fares_deck_win7_32.spec`.
 
+The specs build from `packaging/launcher.py`, not from
+`src/fares_deck/main.py` directly: PyInstaller bundles the Analysis
+script as a top-level module, and `main.py` uses relative imports, which
+fail there. The launcher imports the package properly instead. All
+paths in the specs are anchored at the repository root via `SPECPATH`,
+so they work no matter which directory PyInstaller is run from.
+
 ### Installer (optional, needs Inno Setup)
 
 ```bat
